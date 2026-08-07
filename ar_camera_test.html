@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>AR Camera Test</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    font-family: sans-serif;
+  }
+  #video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  #status {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 10;
+    color: #fff;
+    background: rgba(0,0,0,0.6);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+</style>
+</head>
+<body>
+
+<div id="status">Requesting camera access...</div>
+<video id="video" autoplay playsinline muted></video>
+
+<script>
+  var statusEl = document.getElementById('status');
+  var videoEl = document.getElementById('video');
+
+  function showStatus(msg) {
+    statusEl.textContent = msg;
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showStatus('FAILED: navigator.mediaDevices.getUserMedia is not available in this WebView at all. This means the WebView build does not expose camera APIs to web pages.');
+  } else {
+    var constraints = {
+      video: { facingMode: "environment" },
+      audio: false
+    };
+
+    navigator.mediaDevices.getUserMedia(constraints)
+      .then(function (stream) {
+        videoEl.srcObject = stream;
+        showStatus('SUCCESS: camera stream is live. If you can see the picture behind this box, it worked.');
+        // Hide the status message after a few seconds so you can see the full camera view
+        setTimeout(function () {
+          statusEl.style.display = 'none';
+        }, 4000);
+      })
+      .catch(function (err) {
+        showStatus('FAILED: ' + err.name + ' - ' + err.message);
+      });
+  }
+</script>
+
+</body>
+</html>
